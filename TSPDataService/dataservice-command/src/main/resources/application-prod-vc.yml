@@ -1,0 +1,40 @@
+--- #################### MQTT配置 ####################
+spring:
+  mqtt:
+    endpoint-url: tcp://localhost:1883
+    outbound:
+      client-id: command-mqtt-outbound-vc
+#    inbound:
+#      client-id: command-mqtt-inbound-vc
+
+
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: data-command-vc
+  consumer:
+    group: data-command-vc
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: localhost
+
+--- #################### 数据库配置 ####################
+spring:
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          name: dev
+          url: jdbc:mysql://localhost:3306/modern?serverTimezone=GMT%2B8&useSSL=false&useUnicode=true&characterEncoding=UTF-8&&rewriteBatchedStatements=true
+
+--- #################### 自定义配置 ####################
+my:
+  data-transfer-protocol: TCP #MQTT,TCP
+  enable-handle-vc-command: true  #是否处理车控指令
+  enable-handle-ota-command: false  #是否处理OTA指令
+
+
+

@@ -1,0 +1,19 @@
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: 172.20.75.3:9876
+  producer:
+    group: data-preprocess-tcp
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: 172.20.75.3 # 地址
+
+--- #################### MQTT配置 ####################
+spring:
+  mqtt:
+    enable: false  #开启、关闭MQTT协议收发数据
+
+--- #################### TCP服务端配置 ####################
+tcp-server:
+  enable: true  #开启、关闭TCP协议收发数据

@@ -1,0 +1,20 @@
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: 192.168.56.168:9876
+
+
+--- #################### 数据库配置 ####################
+spring:
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          name: dev
+          url: jdbc:mysql://192.168.56.168:3306/modern?serverTimezone=GMT%2B8&useSSL=false&useUnicode=true&characterEncoding=UTF-8&&rewriteBatchedStatements=true
+
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: 192.168.56.168 # 地址
+

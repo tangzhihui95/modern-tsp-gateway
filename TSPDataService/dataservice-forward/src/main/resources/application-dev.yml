@@ -1,0 +1,39 @@
+--- #################### MQTT配置 ####################
+spring:
+  mqtt:
+    endpoint-url: tcp://192.168.56.168:1883
+
+
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: 192.168.56.168:9876
+
+
+--- #################### 数据库配置 ####################
+spring:
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          name: dev
+          url: jdbc:mysql://192.168.56.168:3306/modern?serverTimezone=GMT%2B8&useSSL=false&useUnicode=true&characterEncoding=UTF-8&&rewriteBatchedStatements=true
+
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: 192.168.56.168 # 地址
+
+
+--- #################### 公共平台配置 ####################
+platform:
+  ip: 192.168.56.17
+  port: 39170
+  vin: abcdefghijklmnopq  #平台登入VIN
+
+
+--- #################### 作为TCP服务器的配置 ####################
+tcp-server:
+  port: 36363  #值为0：不启动TCP服务端；值不为0：在port端口号上启TCP服务端
+
+#debug: true

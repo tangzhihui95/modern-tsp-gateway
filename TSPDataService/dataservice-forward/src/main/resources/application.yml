@@ -1,0 +1,179 @@
+spring:
+  application:
+    name: TSPDataService-Forward
+
+  profiles:
+    active: dev
+
+server:
+  port: 31323
+
+
+--- #################### MQTT配置 ####################
+spring:
+  mqtt:
+    endpoint-url: tcp://localhost:1883
+    username: forward
+    password: forward#_.mqtt
+    connection-timeout: 30
+    keep-alive-interval: 60
+    outbound:
+      client-id: forward-mqtt-outbound
+      default-topic: defaultTopic
+      async: true
+      default-qos: 0
+    inbound:
+      client-id: forward-mqtt-inbound
+      topic:
+        - '#'
+      qos: 0
+
+
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: data-forward
+    access-key: myusermq
+    secret-key: 9Wf5g6a_c.b
+  consumer:
+#    group: data-forward
+#    topic: MD12_UpstreamData
+    access-key: myusermq
+    secret-key: 9Wf5g6a_c.b
+    pull-batch-size: 20
+#    real-time-message-topic: MD12_UpstreamData
+    real-time-message-group: data-forward-real-time-message
+#    reissue-message-topic: MD12_ReissueData
+    reissue-message-group: data-forward-reissue-message
+
+
+--- #################### 数据库配置 ####################
+# MyBatis Plus 的配置项
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true # 虽然默认为 true ，但是还是显示去指定下。
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 打印日志
+  global-config:
+    db-config:
+      id-type: AUTO # 自增 ID
+      logic-delete-value: 1 # 逻辑已删除值(默认为 1)
+      logic-not-delete-value: 0 # 逻辑未删除值(默认为 0)
+  mapper-locations: classpath*:mapper/*.xml
+
+
+spring:
+  # 数据源配置项
+  autoconfigure:
+    exclude:
+      - com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceAutoConfigure # 排除 Druid 的自动配置，使用 dynamic-datasource-spring-boot-starter 配置多数据源
+  datasource:
+    druid: # Druid 【监控】相关的全局配置
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        allow: # 设置白名单，不填则允许所有访问
+        url-pattern: /druid/*
+        login-username: # 控制台管理用户名和密码
+        login-password:
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true # 慢 SQL 记录
+          slow-sql-millis: 100
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+    dynamic: # 多数据源配置
+      druid: # Druid 【连接池】相关的全局配置
+        initial-size: 5 # 初始连接数
+        min-idle: 10 # 最小连接池数量
+        max-active: 20 # 最大连接池数量
+        max-wait: 600000 # 配置获取连接等待超时的时间，单位：毫秒
+        time-between-eviction-runs-millis: 60000 # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位：毫秒
+        min-evictable-idle-time-millis: 300000 # 配置一个连接在池中最小生存的时间，单位：毫秒
+        max-evictable-idle-time-millis: 900000 # 配置一个连接在池中最大生存的时间，单位：毫秒
+        validation-query: SELECT 1 FROM DUAL # 配置检测连接是否有效
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+      primary: master
+      strict: false # 是否严格匹配数据源，默认false。（为false时未匹配到指定数据源使用默认数据库，为true时抛出异常）
+      datasource:
+        master:
+          name: masterdb
+          #MySQL8.0版本url与driver-class-name
+          url: jdbc:mysql://localhost:3306/modern?serverTimezone=GMT%2B8&useSSL=false&useUnicode=true&characterEncoding=UTF-8&&rewriteBatchedStatements=true
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: myuser
+          password: myuser_PASSWORD57
+          #MySQL5.7版本url与driver-class-name
+          #url: jdbc:mysql://localhost:3306/test?useSSL=false&useUnicode=true&characterEncoding=UTF-8&rewriteBatchedStatements=true
+          #driver-class-name: com.mysql.jdbc.Driver
+
+  #        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+  #          name: slavedb
+  #          url:
+  #          driver-class-name: com.mysql.cj.jdbc.Driver
+  #          username:
+  #          password:
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: localhost # 地址
+    port: 6379 # 端口
+    database: 2 # 数据库索引
+    password: rL2uiZ.eR#m
+
+
+--- #################### 日志配置 ####################
+logging:
+  config: classpath:logback-spring.xml
+  #  level:
+  #    root: debug
+  file:
+    path: ./
+    name: ForwardService.log
+
+
+--- #################### 自定义配置 ####################
+my:
+  thread-pool:
+    core-pool-size: 1
+    max-pool-size: 5
+    queue-capacity: 0
+    keep-alive-seconds: 60
+    thread-name-prefix: data-forward-
+
+
+--- #################### 公共平台配置 ####################
+platform:
+    ip: 39.105.50.150
+    port: 39170
+    username: modernlink01
+    password: ModernAutoLink202208
+    ip2: 39.105.50.150
+    port2: 39172
+    username2: modernlink02
+    password2: ModernAutoLink202228
+    vin: 410000HJGMD000000  #平台登入VIN
+    is-auto-connect: false  #是否开启TCP自动连接（包括程序启动时自动连接和连接中断时自动连接）
+    is-auto-login: false  #是否开启自动登入平台（包括程序启动时自动登入和TCP重连后自动登入）
+    enable_check_data: false  #是否检查数据包中数据单元是否符合国标，为TRUE时检查数据单元符合国标的转发，不符合的丢弃；FALSE时不检查数据单元
+    enable_check_ack_vin: true  #是否检查服务器返回ACK数据里的VIN，为TRUE时只有收到ACK里VIN与发送数据里VIN一致时才认为是该数据ACK
+    enable_check_ack_data_type: false  #是否检查服务器返回ACK数据里的命令标识，为TRUE时只有收到ACK里命令标识与发送数据里命令标识一致时才认为是该数据ACK
+    auto-connect-delay-seconds: 60  #TCP连接中断自动重连间隔，单位秒（仅is-auto-connect为TRUE时有效）
+    heartbeat_interval_seconds: 0  #心跳间隔，单位秒（为0时不发送心跳）
+
+
+--- #################### 作为TCP服务器的配置 ####################
+tcp-server:
+    port: 36363  #值为0：不启动TCP服务端；值不为0：在port端口号上启TCP服务端
+
+
+
+
+

@@ -1,0 +1,26 @@
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: data-preprocess-mqtt
+
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: localhost # 地址
+
+--- #################### 自定义配置 ####################
+my:
+  data-transfer-protocol: MQTT #MQTT,TCP
+
+--- #################### MQTT配置 ####################
+spring:
+  mqtt:
+    enable: true  #开启、关闭MQTT协议收发数据
+    endpoint-url: tcp://localhost:1883
+
+--- #################### TCP服务端配置 ####################
+tcp-server:
+  enable: false  #开启、关闭TCP协议收发数据
+

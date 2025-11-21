@@ -1,0 +1,40 @@
+--- #################### MQTT配置 ####################
+spring:
+  mqtt:
+    endpoint-url: tcp://172.20.75.3:1883  #39.98.85.96
+    outbound:
+      client-id: command-mqtt-outbound-ota
+#    inbound:
+#      client-id: command-mqtt-inbound-ota
+
+
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: 172.20.75.3:9876
+  producer:
+    group: data-command-ota
+  consumer:
+    group: data-command-ota
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: 172.20.75.3
+
+--- #################### 数据库配置 ####################
+spring:
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          name: dev
+          url: jdbc:mysql://172.20.75.3:3306/modern?serverTimezone=GMT%2B8&useSSL=false&useUnicode=true&characterEncoding=UTF-8&&rewriteBatchedStatements=true
+
+--- #################### 自定义配置 ####################
+my:
+  data-transfer-protocol: TCP #MQTT,TCP
+  enable-handle-vc-command: false  #是否处理车控指令
+  enable-handle-ota-command: true  #是否处理OTA指令
+
+
+

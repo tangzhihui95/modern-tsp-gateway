@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: TSPDataService-Preprocess
+
+  profiles:
+    active: dev
+
+#server:
+#  port: 31333
+
+
+
+--- #################### RocketMQ配置 ####################
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: data-preprocess
+    access-key: myusermq
+    secret-key: 9Wf5g6a_c.b
+    retry-times-when-send-async-failed: 3
+  consumer:
+    access-key: md12gateway
+    secret-key: mD128P3ac.3e
+    downstreamdata-topic: MD12_DownstreamData
+    downstreamdata-group: data_gateway
+    vc-command-topic: MD12_Command_DownstreamData
+    vc-command-group: data_gateway_vc
+    ota-command-topic: MD12_OTA_DownstreamData
+    ota-command-group: data_gateway_ota
+
+
+--- #################### Redis配置 ####################
+spring:
+  redis:
+    host: localhost # 地址
+    port: 6379 # 端口
+    database: 2 # 数据库索引
+    password: rL2uiZ.eR#m
+
+
+
+--- #################### MQTT服务端配置 ####################
+spring:
+  mqtt:
+    enable: true  #开启、关闭MQTT协议收发数据
+    endpoint-url: tcp://localhost:1883
+    username: preprocess
+    password: preprocess.#_mqtt
+    connection-timeout: 30
+    keep-alive-interval: 60
+    outbound:
+      client-id: preprocess-mqtt-outbound
+      default-topic: defaultTopic
+      async: true
+      default-qos: 0
+    inbound:
+      client-id: preprocess-mqtt-inbound
+      topic:
+        - 'MD12/+/UpstreamData/#'
+      qos: 0
+
+
+
+--- #################### 日志配置 ####################
+logging:
+  config: classpath:logback-spring.xml
+#  level:
+#    root: debug
+  file:
+    path: ./
+    name: PreprocessService.log
+
+
+
+--- #################### TCP服务端配置 ####################
+tcp-server:
+  enable: true  #开启、关闭TCP协议收发数据
+  port: 16188  #TCP服务端口号
+  netty-channel-option-so-backlog: 1024  #服务端可连接队列数,对应TCP/IP协议listen函数中backlog参数
+  netty-channel-option-rcvbuf-allocator: 2048  #设置指定的接收ByteBuf字节大小
+  netty-enable-idle-state-handler: true  #是否开启空闲检测
+  netty-reader-idle-time: 10  #读空闲检测时间,单位分钟
+  netty-enable-debug-log: true  #是否开启netty调试日志
+
+
+
+--- #################### 自定义配置 ####################
+my:
+  thread-pool:
+    core-pool-size: 1
+    max-pool-size: 5
+    queue-capacity: 0
+    keep-alive-seconds: 60
+    thread-name-prefix: data-preprocess-
+  data-preprocess:
+    enable-check-data-unit: false
+    new-thread-blocking-timeout: 10000    #ms
+    exceed-queue-size-to-create-new-thread: 3000
+    alert-message-queue-size: 6000
+    pub-status-schedule-cron: "*/30 * * * * ?"  #每隔30秒
+  producer:
+    is-send-async: false  #生产者异步发送消息到MQ
+    is-send-batch: true  #生产者批量发送消息到MQ
+    batch-send-frequency: 15  #批量发送频率，单位次每秒（is-send-batch为true时有效）
+    handle-message-max-number-per-time: 4000  #批量发送每次发送最大消息数量（is-send-batch为true时有效）
+  auto-feedback-success-ack-data-type: 0x01,0xFE,0x02,0xFE,0x03,0xFE,0X04,0XFE,0X07,0XFE,0x11,0xFE  #自动回复正确ACK的数据类型，格式：[dataType,ackType......]
